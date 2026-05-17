@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Célula Metanoia</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --azul: #1a1a2e;
+            --azul-medio: #16213e;
+            --dourado: #e8c84a;
+            --dourado-hover: #d4b030;
+            --bottom-nav-h: 64px;
+        }
+
+        * { -webkit-tap-highlight-color: transparent; }
+        body { background: #f4f6fb; font-family: 'Segoe UI', sans-serif; }
+
+        /* ── SIDEBAR (desktop) ─────────────────────────────── */
+        .sidebar {
+            width: 240px;
+            height: 100vh;           /* altura fixa = scroll funciona */
+            background: var(--azul);
+            position: fixed;
+            top: 0; left: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+        }
+        .sidebar-brand {
+            flex-shrink: 0;
+            padding: 20px 18px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-brand h5 { color: var(--dourado); font-weight: 700; margin: 0; font-size: 1rem; }
+        .sidebar-brand small { color: rgba(255,255,255,0.4); font-size: 0.75rem; }
+
+        /* scroll real no nav */
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 8px 0;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.12) transparent;
+        }
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+        .sidebar-nav .nav-label {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 14px 18px 4px;
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 18px;
+            color: rgba(255,255,255,0.72);
+            text-decoration: none;
+            font-size: 0.88rem;
+            transition: all 0.15s;
+            border-left: 3px solid transparent;
+            white-space: nowrap;
+        }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(232,200,74,0.1);
+            color: var(--dourado);
+            border-left-color: var(--dourado);
+        }
+        .sidebar-nav a i { font-size: 1rem; width: 18px; text-align: center; flex-shrink: 0; }
+
+        .sidebar-footer {
+            flex-shrink: 0;
+            padding: 14px 18px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+        .sidebar-footer small { color: rgba(255,255,255,0.35); font-size: 0.75rem; }
+        .sidebar-footer a { color: rgba(255,255,255,0.5); font-size: 0.82rem; text-decoration: none; }
+        .sidebar-footer a:hover { color: #e74c3c; }
+
+        /* ── MAIN ──────────────────────────────────────────── */
+        .main-wrapper { margin-left: 240px; min-height: 100vh; }
+
+        .topbar {
+            background: white;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #e8ecf0;
+            position: sticky;
+            top: 0;
+            z-index: 500;
+        }
+        .topbar .page-title { font-weight: 600; color: var(--azul); margin: 0; font-size: 1rem; }
+        .topbar .user-info { color: #666; font-size: 0.82rem; }
+
+        .content { padding: 20px; }
+
+        /* ── CARDS / STATS ─────────────────────────────────── */
+        .stat-card {
+            background: white;
+            border-radius: 14px;
+            padding: 18px 20px;
+            border: 1px solid #e8ecf0;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        .stat-card .stat-icon {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+        .stat-card .stat-value { font-size: 1.9rem; font-weight: 700; color: var(--azul); line-height: 1; }
+        .stat-card .stat-label { color: #888; font-size: 0.8rem; margin-top: 4px; }
+        .stat-card .stat-sub { font-size: 0.75rem; color: #bbb; margin-top: 5px; }
+
+        .card { background: white; border-radius: 14px; border: 1px solid #e8ecf0; box-shadow: none; }
+        .card-header {
+            background: none; border-bottom: 1px solid #e8ecf0;
+            padding: 14px 18px; font-weight: 600; color: var(--azul);
+            font-size: 0.95rem;
+        }
+        .card-body { padding: 18px; }
+
+        /* ── TABLE ─────────────────────────────────────────── */
+        .table th {
+            background: #f8f9fc; color: #555; font-size: 0.75rem;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+            border-bottom: 1px solid #e8ecf0; padding: 10px 14px;
+        }
+        .table td { padding: 11px 14px; font-size: 0.88rem; vertical-align: middle; border-color: #f0f2f8; }
+        .table tbody tr:hover td { background: #fafbff; }
+
+        /* ── BADGES ────────────────────────────────────────── */
+        .badge-sim { background: #d1fae5; color: #065f46; font-size: 0.73rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+        .badge-nao { background: #fee2e2; color: #991b1b; font-size: 0.73rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+        .badge-cursando { background: #fef3c7; color: #92400e; font-size: 0.73rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+
+        /* ── PROGRESS ──────────────────────────────────────── */
+        .progress { height: 8px; border-radius: 4px; background: #e8ecf0; }
+        .progress-bar { background: var(--dourado); border-radius: 4px; }
+
+        /* ── ALERTS ────────────────────────────────────────── */
+        .alert { border: none; border-radius: 10px; font-size: 0.88rem; }
+
+        /* ── BUTTONS ───────────────────────────────────────── */
+        .btn-metanoia { background: var(--azul); color: white; border: none; }
+        .btn-metanoia:hover { background: var(--azul-medio); color: white; }
+        .btn-gold { background: var(--dourado); color: var(--azul); border: none; font-weight: 600; }
+        .btn-gold:hover { background: var(--dourado-hover); color: var(--azul); }
+
+        /* ── OVERLAY (mobile sidebar) ──────────────────────── */
+        .sidebar-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 999;
+            backdrop-filter: blur(2px);
+        }
+        .sidebar-overlay.show { display: block; }
+
+        /* ── BOTTOM NAV (mobile only) ──────────────────────── */
+        .bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: var(--bottom-nav-h);
+            background: white;
+            border-top: 1px solid #e8ecf0;
+            z-index: 1000;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.08);
+        }
+        .bottom-nav-inner {
+            display: flex;
+            height: 100%;
+            align-items: stretch;
+        }
+        .bottom-nav a {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            text-decoration: none;
+            color: #9ca3af;
+            font-size: 0.62rem;
+            font-weight: 500;
+            transition: color 0.15s;
+            padding: 6px 4px;
+            border-top: 2px solid transparent;
+        }
+        .bottom-nav a i { font-size: 1.35rem; line-height: 1; }
+        .bottom-nav a.active { color: var(--azul); border-top-color: var(--dourado); }
+        .bottom-nav a:not(.active):active { color: var(--azul); }
+
+        /* botão menu dentro do bottom nav */
+        .bottom-nav .btn-menu-nav {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            background: none;
+            border: none;
+            border-top: 2px solid transparent;
+            color: #9ca3af;
+            font-size: 0.62rem;
+            font-weight: 500;
+            padding: 6px 4px;
+            cursor: pointer;
+        }
+        .bottom-nav .btn-menu-nav i { font-size: 1.35rem; line-height: 1; }
+        .bottom-nav .btn-menu-nav.active { color: var(--azul); border-top-color: var(--dourado); }
+
+        /* ── MOBILE OVERRIDES ──────────────────────────────── */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 260px;
+                z-index: 1001;
+            }
+            .sidebar.open { transform: translateX(0); }
+
+            .main-wrapper {
+                margin-left: 0;
+                padding-bottom: var(--bottom-nav-h);
+            }
+
+            .topbar { padding: 10px 14px; }
+            .topbar .page-title { font-size: 0.95rem; }
+
+            .content { padding: 12px; }
+
+            .bottom-nav { display: block; }
+
+            /* Aumentar área de toque dos botões em tabelas */
+            .table .btn { min-width: 36px; min-height: 36px; padding: 6px 10px; }
+
+            /* Cards stat menores no mobile */
+            .stat-card { padding: 14px 16px; }
+            .stat-card .stat-value { font-size: 1.5rem; }
+
+            /* Form controls maiores para toque */
+            .form-control, .form-select { font-size: 16px !important; padding: 10px 12px; }
+            .form-check-input[type=checkbox] { width: 1.3em; height: 1.3em; }
+            .form-check-input.form-check-input[type=checkbox].form-switch { width: 2.5em; }
+        }
+
+        /* safe area para iPhones com notch */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            .bottom-nav { padding-bottom: env(safe-area-inset-bottom); height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); }
+            @media (max-width: 768px) {
+                .main-wrapper { padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); }
+            }
+        }
+
+        /* ── MOBILE MEMBER CARDS (tabelas viram cards) ─────── */
+        @media (max-width: 576px) {
+            .mobile-card-list { display: block !important; }
+            .mobile-card-list thead { display: none; }
+            .mobile-card-list tbody tr {
+                display: block;
+                background: white;
+                border-radius: 12px;
+                border: 1px solid #e8ecf0;
+                margin-bottom: 10px;
+                padding: 14px 16px;
+            }
+            .mobile-card-list tbody tr:hover td { background: transparent; }
+            .mobile-card-list td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border: none !important;
+                padding: 4px 0 !important;
+                font-size: 0.86rem;
+            }
+            .mobile-card-list td::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #888;
+                font-size: 0.73rem;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+                flex-shrink: 0;
+                margin-right: 8px;
+            }
+            .mobile-card-list td:first-child {
+                font-size: 1rem;
+                font-weight: 700;
+                color: var(--azul);
+                border-bottom: 1px solid #f0f2f8 !important;
+                padding-bottom: 10px !important;
+                margin-bottom: 4px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .mobile-card-list td:first-child::before { display: none; }
+            .mobile-card-list td:last-child {
+                justify-content: flex-end;
+                padding-top: 10px !important;
+                border-top: 1px solid #f0f2f8 !important;
+                margin-top: 4px;
+                gap: 8px;
+            }
+            .mobile-card-list td:last-child::before { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Overlay sidebar (mobile) -->
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <h5><i class="bi bi-cross-fill me-2"></i>Célula Metanoia</h5>
+        <small>Secretaria Digital</small>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-label">Principal</div>
+        <a href="/" class="{{ 'active' if request.path == '/' }}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+
+        <div class="nav-label">Membros</div>
+        <a href="/membros" class="{{ 'active' if request.path.startswith('/membros') }}">
+            <i class="bi bi-people-fill"></i> Membros
+        </a>
+        <a href="/cursos" class="{{ 'active' if request.path.startswith('/cursos') }}">
+            <i class="bi bi-book-fill"></i> Cursos
+        </a>
+        <a href="/batismo" class="{{ 'active' if request.path.startswith('/batismo') }}">
+            <i class="bi bi-droplet-fill"></i> Batismo
+        </a>
+        <a href="/imersao" class="{{ 'active' if request.path.startswith('/imersao') }}">
+            <i class="bi bi-water"></i> Imersão
+        </a>
+
+        <div class="nav-label">Equipe</div>
+        <a href="/liderancas" class="{{ 'active' if request.path.startswith('/liderancas') }}">
+            <i class="bi bi-star-fill"></i> Lideranças
+        </a>
+        <a href="/jejum" class="{{ 'active' if request.path.startswith('/jejum') }}">
+            <i class="bi bi-heart-fill"></i> Jejum e Oração
+        </a>
+
+        <div class="nav-label">Escalas</div>
+        <a href="/kids" class="{{ 'active' if request.path.startswith('/kids') }}">
+            <i class="bi bi-emoji-smile-fill"></i> Kids
+        </a>
+        <a href="/lanche" class="{{ 'active' if request.path.startswith('/lanche') }}">
+            <i class="bi bi-cup-hot-fill"></i> Lanche
+        </a>
+
+        <div class="nav-label">Sistema</div>
+        <a href="/usuarios" class="{{ 'active' if request.path.startswith('/usuarios') }}">
+            <i class="bi bi-shield-lock-fill"></i> Usuários
+        </a>
+        <a href="/logout" class="mt-1">
+            <i class="bi bi-box-arrow-right"></i> Sair
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        <small><i class="bi bi-person-circle me-1"></i>{{ current_user.nome if current_user.is_authenticated else '' }}</small>
+    </div>
+</aside>
+
+<!-- Main wrapper -->
+<div class="main-wrapper">
+    <div class="topbar">
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-light border-0 d-flex d-md-none" onclick="openSidebar()" style="padding:6px 10px;">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <span class="page-title">{% block title %}Painel{% endblock %}</span>
+        </div>
+        <span class="user-info d-none d-md-block">
+            <i class="bi bi-calendar2 me-1"></i>{{ now.strftime('%d/%m/%Y') }}
+        </span>
+    </div>
+
+    <div class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for cat, msg in messages %}
+                    <div class="alert alert-{{ 'success' if cat == 'success' else 'danger' }} alert-dismissible fade show mb-3" role="alert">
+                        <i class="bi bi-{{ 'check-circle-fill' if cat == 'success' else 'exclamation-triangle-fill' }} me-2"></i>{{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<!-- Bottom Navigation (mobile) -->
+<nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+        <a href="/" class="{{ 'active' if request.path == '/' }}">
+            <i class="bi bi-speedometer2"></i>
+            <span>Início</span>
+        </a>
+        <a href="/membros" class="{{ 'active' if request.path.startswith('/membros') }}">
+            <i class="bi bi-people-fill"></i>
+            <span>Membros</span>
+        </a>
+        <a href="/cursos" class="{{ 'active' if request.path.startswith('/cursos') }}">
+            <i class="bi bi-book-fill"></i>
+            <span>Cursos</span>
+        </a>
+        <a href="/batismo" class="{{ 'active' if request.path.startswith('/batismo') or request.path.startswith('/imersao') }}">
+            <i class="bi bi-droplet-fill"></i>
+            <span>Batismo</span>
+        </a>
+        <button class="btn-menu-nav {{ 'active' if request.path.startswith('/liderancas') or request.path.startswith('/jejum') or request.path.startswith('/kids') or request.path.startswith('/lanche') or request.path.startswith('/usuarios') }}"
+                onclick="openSidebar()">
+            <i class="bi bi-grid-fill"></i>
+            <span>Menu</span>
+        </button>
+    </div>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function openSidebar() {
+    document.getElementById('sidebar').classList.add('open');
+    document.getElementById('overlay').classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('show');
+    document.body.style.overflow = '';
+}
+// Fechar sidebar ao apertar ESC
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

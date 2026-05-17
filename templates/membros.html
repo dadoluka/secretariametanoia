@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Membros{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+    <div class="card-body pb-2">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-12 col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="busca" class="form-control border-start-0 ps-0"
+                           placeholder="Buscar por nome..." value="{{ busca }}" style="font-size:16px;">
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <select name="filtro" class="form-select">
+                    <option value="ativo" {{ 'selected' if filtro == 'ativo' }}>Ativos</option>
+                    <option value="inativo" {{ 'selected' if filtro == 'inativo' }}>Inativos</option>
+                    <option value="todos" {{ 'selected' if filtro == 'todos' }}>Todos</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-metanoia flex-fill">Buscar</button>
+                <a href="/membros" class="btn btn-outline-secondary px-3">✕</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2 px-1">
+    <span class="text-muted" style="font-size:0.82rem;">
+        <strong>{{ membros|length }}</strong> membro(s) encontrado(s)
+    </span>
+    <a href="/membros/novo" class="btn btn-gold btn-sm">
+        <i class="bi bi-plus-lg me-1"></i>Novo
+    </a>
+</div>
+
+<!-- Tabela (desktop) / Cards (mobile) -->
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 mobile-card-list">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Contato</th>
+                        <th>Nascimento</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in membros %}
+                    <tr>
+                        <td data-label="">{{ m.nome }}</td>
+                        <td data-label="Contato">{{ m.contato or '—' }}</td>
+                        <td data-label="Nascimento">
+                            {% if m.nascimento %}
+                                {{ m.nascimento[8:10] }}/{{ m.nascimento[5:7] }}/{{ m.nascimento[:4] }}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td data-label="Status">
+                            {% if m.ativo %}
+                                <span class="badge-sim">Ativo</span>
+                            {% else %}
+                                <span class="badge-nao">Inativo</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/membros/editar/{{ m.id }}" class="btn btn-sm btn-outline-primary me-1" title="Editar">
+                                <i class="bi bi-pencil-fill"></i>
+                            </a>
+                            <a href="/membros/deletar/{{ m.id }}" class="btn btn-sm btn-outline-danger" title="Remover"
+                               onclick="return confirm('Remover {{ m.nome }}?')">
+                                <i class="bi bi-trash-fill"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="bi bi-people fs-2 d-block mb-2 opacity-25"></i>
+                            Nenhum membro encontrado.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

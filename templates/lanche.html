@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Lanche{% endblock %}
+
+{% block content %}
+
+<div class="card mb-3">
+    <div class="card-header"><i class="bi bi-plus-circle me-2"></i>Adicionar à Escala de Lanche</div>
+    <div class="card-body">
+        <form method="POST" action="/lanche/novo">
+            <div class="row g-2">
+                <div class="col-12 col-md-5">
+                    <input type="text" name="nome" class="form-control" placeholder="Nome do responsável" required>
+                </div>
+                <div class="col-7 col-md-4">
+                    <input type="date" name="data" class="form-control" required>
+                </div>
+                <div class="col-5 col-md-3">
+                    <button type="submit" class="btn btn-metanoia w-100">Adicionar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Desktop -->
+<div class="card d-none d-md-block">
+    <div class="card-header"><i class="bi bi-cup-hot-fill me-2 text-warning"></i>Escala de Lanche</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Responsável</th><th>Data</th><th></th></tr></thead>
+            <tbody>
+                {% for item in lista %}
+                <tr>
+                    <td class="fw-semibold">{{ item.nome }}</td>
+                    <td>{% if item.data %}{{ item.data[8:10] }}/{{ item.data[5:7] }}/{{ item.data[:4] }}{% else %}—{% endif %}</td>
+                    <td>
+                        <a href="/lanche/deletar/{{ item.id }}" class="btn btn-sm btn-outline-danger"
+                           onclick="return confirm('Remover?')"><i class="bi bi-trash-fill"></i></a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="text-center text-muted py-4">Nenhuma escala cadastrada.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Mobile -->
+<div class="d-md-none">
+    {% for item in lista %}
+    <div class="card mb-2">
+        <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="fw-semibold">{{ item.nome }}</div>
+                <div class="text-muted" style="font-size:0.82rem;">
+                    <i class="bi bi-calendar3 me-1"></i>
+                    {% if item.data %}{{ item.data[8:10] }}/{{ item.data[5:7] }}/{{ item.data[:4] }}{% else %}—{% endif %}
+                </div>
+            </div>
+            <a href="/lanche/deletar/{{ item.id }}" class="btn btn-sm btn-outline-danger"
+               onclick="return confirm('Remover?')"><i class="bi bi-trash-fill"></i></a>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-center text-muted py-4">Nenhuma escala cadastrada.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

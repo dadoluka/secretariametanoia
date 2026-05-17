@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Jejum e Oração{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-plus-circle me-2"></i>Adicionar à Escala</div>
+            <div class="card-body">
+                <form method="POST" action="/jejum/novo">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nome</label>
+                        <input type="text" name="nome" class="form-control" placeholder="Nome completo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Dia da semana</label>
+                        <select name="dia" class="form-select">
+                            {% for dia in dias %}
+                            <option>{{ dia }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-metanoia w-100">Adicionar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-heart-fill me-2 text-danger"></i>Escala de Jejum e Oração</div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for dia in dias %}
+                    <div class="col-12">
+                        <div class="p-3 rounded-3" style="background:#f8f9fc; border-left:3px solid #e8c84a;">
+                            <div class="fw-semibold mb-2" style="font-size:0.9rem; color:#1a1a2e;">
+                                <i class="bi bi-calendar3 me-2"></i>{{ dia }}
+                                <span class="badge bg-secondary ms-1" style="font-size:0.7rem;">{{ escala[dia]|length }}</span>
+                            </div>
+                            {% if escala[dia] %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for p in escala[dia] %}
+                                    <div class="d-flex align-items-center gap-1 px-3 py-1 rounded-pill bg-white border" style="font-size:0.82rem;">
+                                        {{ p.nome }}
+                                        <a href="/jejum/deletar/{{ p.id }}" class="text-danger ms-1"
+                                           onclick="return confirm('Remover {{ p.nome }}?')">
+                                            <i class="bi bi-x-circle-fill" style="font-size:0.85rem;"></i>
+                                        </a>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <span class="text-muted" style="font-size:0.82rem;">Ninguém escalado</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

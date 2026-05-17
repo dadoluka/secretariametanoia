@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Aniversariantes de hoje -->
+{% if aniversariantes_hoje %}
+<div class="alert alert-warning d-flex align-items-center gap-2 mb-4" style="background:#fffbeb; border-left:4px solid #e8c84a; border-radius:10px;">
+    <span style="font-size:1.6rem;">🎂</span>
+    <div>
+        <strong>Aniversariante(s) hoje:</strong>
+        {% for a in aniversariantes_hoje %}
+            <span class="ms-2">🎉 {{ a.nome }}</span>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Cards de estatísticas -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#e0e7ff; color:#4338ca;"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-value">{{ total_membros }}</div>
+            <div class="stat-label">Membros ativos</div>
+            {% if total_inativos > 0 %}
+            <div class="stat-sub">{{ total_inativos }} inativo(s)</div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#fef3c7; color:#d97706;"><i class="bi bi-star-fill"></i></div>
+            <div class="stat-value">{{ total_liderancas }}</div>
+            <div class="stat-label">Lideranças</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#dbeafe; color:#1d4ed8;"><i class="bi bi-droplet-fill"></i></div>
+            <div class="stat-value">{{ total_batizados }}</div>
+            <div class="stat-label">Batizados</div>
+            <div class="stat-sub">{{ pct_batismo }}% do total</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-card">
+            <div class="stat-icon" style="background:#d1fae5; color:#065f46;"><i class="bi bi-water"></i></div>
+            <div class="stat-value">{{ total_imersao }}</div>
+            <div class="stat-label">Com Imersão</div>
+            <div class="stat-sub">{{ pct_imersao }}% do total</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <!-- Progresso dos cursos -->
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-book-fill text-primary"></i> Progresso dos Cursos
+            </div>
+            <div class="card-body">
+                {% if stats_cursos %}
+                    {% for curso in stats_cursos %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span style="font-size:0.88rem; font-weight:500;">{{ curso.nome }}</span>
+                            <span style="font-size:0.82rem; color:#888;">
+                                {{ curso.feitos }} / {{ curso.total }}
+                                {% if curso.total > 0 %}
+                                    ({{ (curso.feitos / curso.total * 100)|round|int }}%)
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: {{ (curso.feitos / curso.total * 100)|round|int if curso.total > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center py-3">Nenhum curso cadastrado ainda.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Pendências e aniversariantes do mês -->
+    <div class="col-md-5">
+        <div class="card mb-3">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-circle-fill text-warning"></i> Pendências
+            </div>
+            <div class="card-body pb-2">
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <span style="font-size:0.88rem;"><i class="bi bi-droplet text-primary me-2"></i>Sem batismo</span>
+                    <span class="badge bg-danger rounded-pill">{{ membros_sem_batismo }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center py-2">
+                    <span style="font-size:0.88rem;"><i class="bi bi-water text-info me-2"></i>Sem imersão</span>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ membros_sem_imersao }}</span>
+                </div>
+            </div>
+        </div>
+
+        {% if aniversariantes_mes %}
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-gift-fill text-danger"></i> Aniversariantes do Mês
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush rounded-bottom">
+                    {% for a in aniversariantes_mes %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center" style="font-size:0.86rem; padding:9px 16px;">
+                        <span>{{ a.nome }}</span>
+                        <span class="text-muted">{{ a.nascimento[5:10].replace('-', '/') if a.nascimento else '' }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Últimos cadastros -->
+{% if ultimos_membros %}
+<div class="card">
+    <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-clock-history text-secondary"></i> Últimos Membros Cadastrados
+    </div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Data de Cadastro</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in ultimos_membros %}
+                <tr>
+                    <td>{{ m.nome }}</td>
+                    <td class="text-muted">{{ m.data_cadastro }}</td>
+                    <td><a href="/membros" class="btn btn-sm btn-outline-secondary">Ver</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
